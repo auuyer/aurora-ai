@@ -28,7 +28,7 @@ model responds — this is what you should demo and explain in your viva.
 ```
 ┌─────────────────────┐        HTTPS (SSE stream)        ┌──────────────────────┐
 │   React Frontend      │  ─────────────────────────────▶  │  Node/Express Backend │
-│   (Vite, port 5173)   │  ◀─────────────────────────────  │  (port 5050)          │
+│   (Vite, port 5173)   │  ◀─────────────────────────────  │  (Node/Express)       │
 │                        │      streamed text chunks         │                        │
 │ - Chat UI, Markdown    │                                    │ - Holds NVIDIA_API_KEY│
 │ - localStorage history │                                    │ - Builds persona      │
@@ -115,7 +115,7 @@ npm start
 
 You should see:
 ```
-✨ Aurora AI backend running at http://localhost:5050
+✨ Aurora AI backend running at http://localhost:<PORT>
 ```
 
 ### 3.2 Frontend (in a second terminal)
