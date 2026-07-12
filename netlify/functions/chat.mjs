@@ -50,7 +50,7 @@ export default async (req) => {
   const payload = {
     model: OPENROUTER_MODEL,
     messages: toChatMessages(messages, activePersona.systemInstruction),
-    max_tokens: 1024,
+    max_tokens: Number(process.env.MAX_TOKENS || 2048),
     temperature: 0.6,
     top_p: 0.9,
     frequency_penalty: 0,

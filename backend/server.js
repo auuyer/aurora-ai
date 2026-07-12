@@ -13,6 +13,7 @@ const FIXED_MODEL = "openai/gpt-oss-120b:free";
 const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || FIXED_MODEL;
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const STREAM_TIMEOUT_MS = Number(process.env.STREAM_TIMEOUT_MS || 180000);
+const MAX_TOKENS = Number(process.env.MAX_TOKENS || 2048);
 
 if (!OPENROUTER_API_KEY) {
   console.warn(
@@ -54,7 +55,7 @@ app.post("/api/chat", async (req, res) => {
     const payload = {
       model: OPENROUTER_MODEL,
       messages: toChatMessages(messages, activePersona.systemInstruction),
-      max_tokens: 1024,
+      max_tokens: MAX_TOKENS,
       temperature: 0.6,
       top_p: 0.9,
       frequency_penalty: 0,

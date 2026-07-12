@@ -33,22 +33,39 @@ export function streamChat({ messages, persona, onToken, onDone, onError }) {
         if (done) break;
 
         buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop();
+        const parts = buffer.split("\n\n");
+        buffer = parts.pop() || "";
 
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (!trimmed.startsWith("data:")) continue;
-          const jsonStr = trimmed.slice(5).trim();
+        for (const part of parts) {
+          const lines = part.split("\n");
+          const dataLine = lines.find((line) => line.trim().startsWith("data:"));
+          if (!dataLine) continue;
+
+          const jsonStr = dataLine.trim().slice(5).trim();
           if (!jsonStr) continue;
 
-          const parsed = JSON.parse(jsonStr);
-          if (parsed.text) onToken(parsed.text);
-          if (parsed.error) throw new Error(parsed.error);
-          if (parsed.done) {
-            onDone();
-            return;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            if (parsed.text) onToken(parsed.text);
+            if (parsed.error) throw new Error(parsed.error);
+            if (parsed.done) {
+              onDone();
+              return;
+            }
+          } catch {
+            // Ignore incomplete or malformed frames until more bytes arrive.
           }
+        }
+      }
+
+      if (buffer.trim()) {
+        const dataLine = buffer.split("\n").find((line) => line.trim().startsWith("data:"));
+        if (dataLine) {
+          try {
+            const parsed = JSON.parse(dataLine.trim().slice(5).trim());
+            if (parsed.text) onToken(parsed.text);
+            if (parsed.error) throw new Error(parsed.error);
+          } catch {}
         }
       }
       onDone();
